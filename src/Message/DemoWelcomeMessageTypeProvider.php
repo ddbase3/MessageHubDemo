@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace MessageHubDemo\Message;
+namespace Base3\MessageHubDemo\Message;
 
-use MessagingFoundation\Api\IMessageTypeProvider;
+use Base3\MessagingFoundation\Api\IMessageTypeProvider;
 
 final class DemoWelcomeMessageTypeProvider implements IMessageTypeProvider {
 

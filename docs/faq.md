@@ -13,7 +13,7 @@ It is a demonstration and verification component, not a general production notif
 The provider is:
 
 ```text
-MessageHubDemo\Message\DemoWelcomeMessageTypeProvider
+Base3\MessageHubDemo\Message\DemoWelcomeMessageTypeProvider
 ```
 
 Its technical message type name is:

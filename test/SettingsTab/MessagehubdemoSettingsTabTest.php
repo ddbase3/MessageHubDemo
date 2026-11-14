@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace MessageHubDemo\Test\SettingsTab;
+namespace Base3\MessageHubDemo\Test\SettingsTab;
 
-use MessageHubDemo\SettingsTab\MessagehubdemoSettingsTab;
+use Base3\MessageHubDemo\SettingsTab\MessagehubdemoSettingsTab;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 

@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
-namespace MessageHubDemo;
+namespace Base3\MessageHubDemo;
 
-use Base3\Api\IContainer;
-use Base3\Api\IPlugin;
+use Base3\CoreFoundation\Api\IContainer;
+use Base3\CoreFoundation\Api\IPlugin;
 
 final class MessageHubDemoPlugin implements IPlugin {
 

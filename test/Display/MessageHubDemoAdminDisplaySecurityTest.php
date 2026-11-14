@@ -1,21 +1,21 @@
 <?php declare(strict_types=1);
 
-namespace MessageHubDemo\Test\Display;
+namespace Base3\MessageHubDemo\Test\Display;
 
-use Base3\Api\IAssetResolver;
-use Base3\Api\IMvcView;
-use Base3\Api\IRequest;
-use Base3\Api\ISystemService;
-use Base3\Authorization\Api\IAuthorizationService;
-use Base3\Authorization\Dto\AuthorizationDecision;
-use Base3\Language\Api\ILanguage;
-use Base3\LinkTarget\Api\ILinkTargetService;
-use Base3\Session\Api\ISession;
-use MessageHubDemo\Display\MessageHubDemoAdminDisplay;
-use MessagingFoundation\Api\IMessageRenderer;
-use MessagingFoundation\Api\IMessageService;
-use MessagingFoundation\Api\IMessageTransportRegistry;
-use MessagingFoundation\Api\IMessageTypeSynchronizationService;
+use Base3\CoreFoundation\Api\IAssetResolver;
+use Base3\CoreFoundation\Api\IMvcView;
+use Base3\CoreFoundation\Api\IRequest;
+use Base3\CoreFoundation\Api\ISystemService;
+use Base3\CoreFoundation\Authorization\Api\IAuthorizationService;
+use Base3\CoreFoundation\Authorization\Dto\AuthorizationDecision;
+use Base3\CoreFoundation\Language\Api\ILanguage;
+use Base3\CoreFoundation\LinkTarget\Api\ILinkTargetService;
+use Base3\CoreFoundation\Session\Api\ISession;
+use Base3\MessageHubDemo\Display\MessageHubDemoAdminDisplay;
+use Base3\MessagingFoundation\Api\IMessageRenderer;
+use Base3\MessagingFoundation\Api\IMessageService;
+use Base3\MessagingFoundation\Api\IMessageTransportRegistry;
+use Base3\MessagingFoundation\Api\IMessageTypeSynchronizationService;
 use PHPUnit\Framework\TestCase;
 
 final class MessageHubDemoAdminDisplaySecurityTest extends TestCase {

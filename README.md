@@ -140,7 +140,7 @@ This class provides the demo message type.
 It implements:
 
 ```php
-MessagingFoundation\Api\IMessageTypeProvider
+Base3\MessagingFoundation\Api\IMessageTypeProvider
 ```
 
 Its technical message type name is:
@@ -608,7 +608,7 @@ Custom clones should use new custom names.
 The display class is:
 
 ```text
-MessageHubDemo\Display\MessageHubDemoAdminDisplay
+Base3\MessageHubDemo\Display\MessageHubDemoAdminDisplay
 ```
 
 Its technical display name is:
