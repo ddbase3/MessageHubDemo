@@ -10,7 +10,7 @@ MessageHubDemo currently provides:
 
 - one discoverable message type provider
 - one administration display
-- one browser form for synchronization and test sending
+- one browser form for test sending
 - queue and send-now actions through `IMessageService`
 
 It does not define a database table, repository, file store, settings store, state store, background job, or external HTTP client.
@@ -96,13 +96,10 @@ Send-now is not persistence-free in the current MessageHub implementation becaus
 
 The retention rules of MessageHub therefore apply to messages created by the demo.
 
-## Template synchronization
+## Definition
 
-The Sync action can create a MessageHub template and language variant from the demo provider defaults.
+Discovery does not persist defaults. Edited variants remain in the MessageHub settings group.
 
-Those records are stored by MessageHub, not by MessageHubDemo.
-
-If administrators later edit the synchronized template or variant, the content remains part of MessageHub storage even if the demo display is no longer used.
 
 ## External transfer
 
@@ -141,63 +138,14 @@ Normal browser features such as form memory, extensions, developer tools, access
 
 ## Authentication and authorization
 
-MessageHubDemo has no component-specific permission model.
+Only authorized administrators can access the demo.
 
-The administration display does not inject a user manager or access-control service. Anyone who can reach the endpoint can potentially trigger synchronization, queueing, or immediate delivery through currently enabled transports.
-
-The host application should expose this display only to trusted administrative or development users.
-
-## Request-forgery boundary
-
-The demo JSON endpoint does not implement its own CSRF token.
-
-Because the endpoint can cause message creation and external delivery, a browser-authenticated deployment should provide request-forgery protection at the surrounding application boundary.
-
-## Error responses
-
-The JSON handler catches exceptions and returns the exception message in the `details` field.
-
-Depending on the failure, such text can reveal operational information from the messaging implementation or transport layer. Access to the demo endpoint should therefore remain restricted.
-
-## System information
-
-The demo uses `ISystemService` to display and insert the current host or embedded system name into the example message.
-
-This is runtime metadata, not a user identity. It can still reveal internal product or environment naming if a test message is sent outside the organization.
-
-## Logging
-
-MessageHubDemo itself does not inject `ILogger` and does not write logs.
-
-The MessageHub implementation and selected transport can log delivery events, subjects, errors, or other operational data. Those logs are outside the demo plugin but can contain data originating from the demo request.
-
-## Retention and deletion
-
-MessageHubDemo has no own retention mechanism because it owns no persistent store.
-
-Deleting or disabling the demo plugin does not delete templates, queue rows, delivery history, recipients, or transport-side records previously created through MessageHub.
-
-Any test data created with the demo should be covered by the MessageHub retention and cleanup policy and, where applicable, by the external provider's retention policy.
-
-## Recommended use
-
-MessageHubDemo should be treated as a development and administrative verification tool.
-
-For privacy-safe use:
-
-- use non-sensitive test content
-- use controlled test recipients
-- avoid real personal data where synthetic data is sufficient
-- do not expose the display publicly
-- verify the selected transport before sending
-- clean up MessageHub test records according to the environment's retention policy
-- remove or disable the demo from production navigation when it is not required
 
 ## Administrator access and session token
 
 The display now checks native administrator authorization and its independent
 BASE3 feature audience for both HTML rendering and JSON actions. Message send,
-queue and template synchronization requests require a POST with a random
+and queue requests require a POST with a random
 64-character hexadecimal CSRF token stored under `messagehubdemo.admin.csrf`
 in the existing `ISession` backend. The same value is embedded in the rendered
 admin page and sent only with the demo's JSON requests. It expires when the
@@ -206,3 +154,14 @@ plugin does not persist the token independently or send it to message
 transports. Feature audiences remain in the host's existing settings backend.
 Invalid requests return no internal exception details. All transport delivery
 and message persistence remain under MessageHub's existing lifecycle.
+
+The optional JSON attachment is generated from a fixed public test value.
+It contains no account or credential data. The demo view checks both
+administration and feature access per request and requests no-store.
+External recipients may retain the file even after view access is revoked.
+
+## Fixed message definitions
+
+The definition itself does not store user data. Custom text, additional locales and manual templates can contain personal data. MessageHub stores them in messaging_templates in the application SettingsStore until reset or removal. Include retained legacy data and backups in deletion reviews.
+
+The personal test uses the current ID and login. Queue, preferences and inbox retention are described in MessageHub. The generated JSON sample is static and contains no account data. Use controlled recipients and avoid production personal data.

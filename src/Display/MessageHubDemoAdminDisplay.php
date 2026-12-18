@@ -13,12 +13,11 @@ use Base3\CoreFoundation\Api\IRequest;
 use Base3\CoreFoundation\Api\ISystemService;
 use Base3\CoreFoundation\Language\Api\ILanguage;
 use Base3\CoreFoundation\LinkTarget\Api\ILinkTargetService;
-use Base3\MessageHubDemo\Message\DemoWelcomeMessageTypeProvider;
+use Base3\MessageHubDemo\Message\DemoWelcomeMessageTypeDefinition;
 use Base3\MessagingFoundation\Api\IMessageRenderer;
 use Base3\MessagingFoundation\Api\IMessageService;
 use Base3\MessagingFoundation\Api\IMessageTransport;
 use Base3\MessagingFoundation\Api\IMessageTransportRegistry;
-use Base3\MessagingFoundation\Api\IMessageTypeSynchronizationService;
 use Base3\MessagingFoundation\Dto\MessageAddress;
 use Throwable;
 
@@ -27,6 +26,7 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 	private const CSRF_KEY = 'messagehubdemo.admin.csrf';
 
 	public function __construct(
+		private readonly \Base3\CoreFoundation\Usermanager\Api\IUsermanager $users,
 		private readonly IRequest $request,
 		private readonly IMvcView $view,
 		private readonly IAssetResolver $assetResolver,
@@ -34,7 +34,6 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 		private readonly ISystemService $systemService,
 		private readonly ILanguage $language,
 		private readonly IMessageTransportRegistry $transportRegistry,
-		private readonly IMessageTypeSynchronizationService $messageTypeSynchronizationService,
 		private readonly IMessageRenderer $messageRenderer,
 		private readonly IMessageService $messageService,
 		private readonly IAuthorizationService $authorization,
@@ -88,7 +87,7 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 			)
 		);
 		$this->view->assign('resolve', fn($src) => $this->assetResolver->resolve((string) $src));
-		$this->view->assign('typeName', DemoWelcomeMessageTypeProvider::getName());
+		$this->view->assign('typeName', DemoWelcomeMessageTypeDefinition::getId());
 		$this->view->assign('systemName', $this->getSystemName());
 		$this->view->assign('demoCode', 'MH-' . date('Ymd-His'));
 		$this->view->assign('languageOptions', $languageOptions);
@@ -162,15 +161,7 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 			$payload = [];
 		}
 
-		$mode = (string) ($payload['mode'] ?? 'sync');
-		$language = $this->normalizeLanguage(
-			$this->readString($payload, 'language', $this->language->getLanguage())
-		);
-
-		if($mode === 'sync') {
-			return $this->messageTypeSynchronizationService->syncOne(DemoWelcomeMessageTypeProvider::getName(), $language);
-		}
-
+		$mode = (string) ($payload['mode'] ?? '');
 		if($mode === 'queue' || $mode === 'send-now') {
 			return $this->sendDemoMessage($payload, $mode === 'send-now');
 		}
@@ -198,14 +189,14 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 		$recipientAddress = $this->readString($payload, 'recipient_address');
 		$recipientName = $this->readString($payload, 'recipient_name', 'MessageHub Demo');
 
-		if(!$this->hasTransportOption($transportOptions, $transportName)) {
+		$personal = ($payload['personal'] ?? false) === true;
+		if (!$personal && (!$this->hasTransportOption($transportOptions, $transportName) || $transportName === 'inapp')) {
 			return [
 				'ok' => false,
 				'error' => $this->translate('select_enabled_transport', 'Please select an enabled message transport.')
 			];
 		}
 
-		$this->messageTypeSynchronizationService->syncOne(DemoWelcomeMessageTypeProvider::getName(), $language);
 
 		$context = [
 			'recipient_name' => $recipientName,
@@ -216,11 +207,24 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 		];
 
 		$message = $this->messageRenderer
-			->render(DemoWelcomeMessageTypeProvider::getName(), $language, $context, $transportName)
+			->render(DemoWelcomeMessageTypeDefinition::getId(), $language, $context, $transportName)
 			->withMetadata([
 				'demo' => true,
 				'demo_display' => self::getName()
 			]);
+
+		if (($payload['document'] ?? false) === true) {
+			$message = $message->withAttachments([new \Base3\MessagingFoundation\Dto\MessageAttachment(
+				'', 'MessageHubDemo.json', 'application/json', false, '', DemoDocumentDisplay::getName(), DemoDocumentDisplay::VERSION
+			)]);
+		}
+
+		if ($personal) {
+			$user = $this->users->getUser();
+			if (!$user) throw new \RuntimeException('Missing user.');
+			$ids = $this->messageService->notify($message, (string)$user->id, (string)$user->userid, $sendNow);
+			return ['ok' => true, 'queue_ids' => $ids, 'opted_out' => $ids === []];
+		}
 
 		if($recipientAddress !== '') {
 			$message = $message->withRecipients([
@@ -236,7 +240,7 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 			'ok' => true,
 			'mode' => $sendNow ? 'send-now' : 'queue',
 			'queue_id' => $queueId,
-			'type_name' => DemoWelcomeMessageTypeProvider::getName(),
+			'type_name' => DemoWelcomeMessageTypeDefinition::getId(),
 			'transport_name' => $transportName,
 			'language' => $language
 		];
@@ -303,6 +307,7 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 		$options = [];
 
 		foreach($this->transportRegistry->getTransports() as $name => $transport) {
+			if ($name === 'inapp') continue;
 			$settings = $this->transportRegistry->getTransportSettings($name);
 			if(!$this->isTransportEnabled($transport, $settings)) {
 				continue;

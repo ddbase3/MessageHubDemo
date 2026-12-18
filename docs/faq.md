@@ -4,7 +4,7 @@
 
 MessageHubDemo is a small consumer plugin that demonstrates the intended use of the MessagingFoundation contracts and MessageHub implementation.
 
-It contributes one discoverable message type and one administration display for synchronizing, queueing, and immediately processing a test message.
+It contributes one discoverable message type and one administration display for queueing, and immediately processing a test message.
 
 It is a demonstration and verification component, not a general production notification system.
 
@@ -13,7 +13,7 @@ It is a demonstration and verification component, not a general production notif
 The provider is:
 
 ```text
-Base3\MessageHubDemo\Message\DemoWelcomeMessageTypeProvider
+Base3\MessageHubDemo\Message\DemoWelcomeMessageTypeDefinition
 ```
 
 Its technical message type name is:
@@ -42,24 +42,29 @@ No. The provider only describes the message type and its defaults.
 
 The display uses:
 
-- `IMessageTypeSynchronizationService`
 - `IMessageRenderer`
 - `IMessageService`
 - `IMessageTransportRegistry`
 
 for the actual workflow.
 
-## What does the Sync action do?
+## How does discovery work?
 
-The JSON mode `sync` calls `syncOne()` for the demo message type and selected language.
-
-With the default MessageHub implementation, this creates the missing template and language variant without overwriting an existing customized template or variant.
+Extend `Base3\MessagingFoundation\Base\AbstractMessageTypeDefinition`.
+The lower-case class name identifies the definition for project composition.
+The stable domain ID from `getId()` identifies the template for rendering.
+Supply the label, description, schema, placeholders and locale-keyed
+`getDefaultVariants()` with subject, body_text, body_html and fallback_flag.
+Exactly one locale must be the default. The inherited getDefaultSettings()
+provides enabled and default_transport. For a working example see
+`MessageHubDemo/src/Message/DemoWelcomeMessageTypeDefinition.php`.
+ClassMap discovery requires no installation call or write.
 
 ## What does Queue do?
 
 Queue mode:
 
-1. synchronizes the demo message type for the selected language
+1. uses the active demo definition
 2. renders the message
 3. optionally adds a recipient
 4. adds demo metadata
@@ -174,9 +179,9 @@ A production consumer should normally define its own message type provider, reci
 
 A typical production consumer can follow the same core pattern without the demo UI:
 
-1. implement `IMessageTypeProvider`
+1. implement `IMessageTypeDefinition`
 2. let the provider be discovered through the class map
-3. synchronize or provision the message type
+3. refresh the ClassMap
 4. render with `IMessageRenderer`
 5. add recipients and optional metadata
 6. call `IMessageService::enqueue()` or `sendNow()`

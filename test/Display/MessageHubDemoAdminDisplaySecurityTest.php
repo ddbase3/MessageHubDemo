@@ -15,7 +15,6 @@ use Base3\MessageHubDemo\Display\MessageHubDemoAdminDisplay;
 use Base3\MessagingFoundation\Api\IMessageRenderer;
 use Base3\MessagingFoundation\Api\IMessageService;
 use Base3\MessagingFoundation\Api\IMessageTransportRegistry;
-use Base3\MessagingFoundation\Api\IMessageTypeSynchronizationService;
 use PHPUnit\Framework\TestCase;
 
 final class MessageHubDemoAdminDisplaySecurityTest extends TestCase {
@@ -59,6 +58,7 @@ final class MessageHubDemoAdminDisplaySecurityTest extends TestCase {
 		?ISession $session = null
 	): MessageHubDemoAdminDisplay {
 		return new MessageHubDemoAdminDisplay(
+			$this->createStub(\Base3\CoreFoundation\Usermanager\Api\IUsermanager::class),
 			$request ?? $this->createStub(IRequest::class),
 			$this->createStub(IMvcView::class),
 			$this->createStub(IAssetResolver::class),
@@ -66,7 +66,6 @@ final class MessageHubDemoAdminDisplaySecurityTest extends TestCase {
 			$this->createStub(ISystemService::class),
 			$this->createStub(ILanguage::class),
 			$this->createStub(IMessageTransportRegistry::class),
-			$this->createStub(IMessageTypeSynchronizationService::class),
 			$this->createStub(IMessageRenderer::class),
 			$messages,
 			$authorization,

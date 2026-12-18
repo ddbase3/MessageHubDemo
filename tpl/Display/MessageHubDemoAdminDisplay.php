@@ -55,7 +55,7 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 		font-size: 13px;
 	}
 
-	.messagehub-demo-form input,
+	.messagehub-demo-form input:not([type="checkbox"]),
 	.messagehub-demo-form select {
 		width: 100%;
 		min-height: 30px;
@@ -65,6 +65,9 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 		font: inherit;
 		font-size: 13px;
 	}
+
+	.messagehub-demo-form .messagehub-demo-option { grid-column: 1 / -1; display: flex; align-items: center; justify-self: start; gap: 7px; cursor: pointer; }
+	.messagehub-demo-option input[type="checkbox"] { width: auto; height: auto; min-height: 0; margin: 0; padding: 0; }
 
 	.messagehub-demo-hint {
 		grid-column: 2;
@@ -124,7 +127,7 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 </style>
 <div class="messagehub-demo-shell">
 	<h1><?php echo $e($t('title', 'MessageHub Demo')); ?></h1>
-	<p><?php echo $e($t('lead', 'This display is a small consumer plugin for MessageHub. It provides one message type, synchronizes it into MessageHub templates and sends a test message through an enabled transport.')); ?></p>
+	<p><?php echo $e($translations['lead']); ?></p>
 	<p><?php echo $e($t('message_type', 'Message type')); ?>: <span class="messagehub-demo-type"><?php echo htmlspecialchars($typeName, ENT_QUOTES); ?></span></p>
 
 	<div class="messagehub-demo-panel">
@@ -139,6 +142,14 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 			<label for="messagehub-demo-title"><?php echo $e($t('demo_title', 'Demo title')); ?></label>
 			<input id="messagehub-demo-title" type="text" value="<?php echo $e($t('demo_title_default', 'First MessageHub test')); ?>" />
 
+			<label class="messagehub-demo-option">
+				<input id="messagehub-demo-personal" type="checkbox" />
+				<?= $e($translations['personal']) ?>
+			</label>
+			<label class="messagehub-demo-option">
+				<input id="messagehub-demo-document" type="checkbox" />
+				<?= $e($translations['demo_document']) ?>
+			</label>
 			<label for="messagehub-demo-code"><?php echo $e($t('demo_code', 'Demo code')); ?></label>
 			<input id="messagehub-demo-code" type="text" value="<?php echo htmlspecialchars($demoCode, ENT_QUOTES); ?>" />
 
@@ -167,7 +178,6 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 		</div>
 
 		<div class="messagehub-demo-actions">
-			<button type="button" class="messagehub-demo-button" id="messagehub-demo-sync"><?php echo $e($t('sync_template', 'Sync template')); ?></button>
 			<button type="button" class="messagehub-demo-button messagehub-demo-button-primary" id="messagehub-demo-queue"><?php echo $e($t('queue_message', 'Queue message')); ?></button>
 			<button type="button" class="messagehub-demo-button" id="messagehub-demo-send-now"><?php echo $e($t('send_now', 'Send now')); ?></button>
 		</div>
@@ -192,16 +202,23 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 	}
 
 	function updateTransportActions() {
-		const enabled = !!(transportElement && transportElement.value);
+		const personal = document.getElementById('messagehub-demo-personal').checked;
+		const enabled = personal || !!(transportElement && transportElement.value);
+		if(transportElement) transportElement.disabled = personal;
+		document.getElementById('messagehub-demo-recipient-address').disabled = personal;
 		queueButton.disabled = !enabled;
 		sendNowButton.disabled = !enabled;
 	}
+
+	document.getElementById('messagehub-demo-personal').addEventListener('change', updateTransportActions);
 
 	function payload(mode) {
 		return {
 			mode,
 			csrf: csrfToken,
 			recipient_address: value('messagehub-demo-recipient-address'),
+			personal: document.getElementById('messagehub-demo-personal').checked,
+			document: document.getElementById('messagehub-demo-document').checked,
 			recipient_name: value('messagehub-demo-recipient-name'),
 			demo_title: value('messagehub-demo-title'),
 			demo_code: value('messagehub-demo-code'),
@@ -227,7 +244,6 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 		resultElement.textContent = JSON.stringify(result, null, 2);
 	}
 
-	document.getElementById('messagehub-demo-sync').addEventListener('click', () => execute('sync'));
 	queueButton.addEventListener('click', () => execute('queue'));
 	sendNowButton.addEventListener('click', () => execute('send-now'));
 	transportElement.addEventListener('change', updateTransportActions);
