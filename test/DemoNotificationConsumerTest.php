@@ -28,7 +28,7 @@ final class DemoNotificationConsumerTest extends TestCase {
 				self::assertSame(DemoDocumentDisplay::VERSION, $file->getReference());
 			}
 			return true;
-		}), '42', 'alice', false, 2000000000)->willReturnCallback(fn(Message $m) => $m->getAttachments() ? ['inapp' => 'q1'] : []);
+		}), '42', false, 2000000000)->willReturnCallback(fn(Message $m) => $m->getAttachments() ? ['inapp' => 'q1'] : []);
 		$consumer = new DemoNotificationConsumer($renderer, $service);
 		$user = User::fromArray(['id' => 42, 'userid' => 'alice']);
 		self::assertSame(['inapp' => 'q1'], $consumer->notify($user, 'de', 'A', true, 2000000000));

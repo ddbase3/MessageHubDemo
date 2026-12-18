@@ -143,7 +143,7 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 			<input id="messagehub-demo-title" type="text" value="<?php echo $e($t('demo_title_default', 'First MessageHub test')); ?>" />
 
 			<label class="messagehub-demo-option">
-				<input id="messagehub-demo-personal" type="checkbox" />
+				<input id="messagehub-demo-personal" type="checkbox" checked />
 				<?= $e($translations['personal']) ?>
 			</label>
 			<label class="messagehub-demo-option">
@@ -206,6 +206,7 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 		const enabled = personal || !!(transportElement && transportElement.value);
 		if(transportElement) transportElement.disabled = personal;
 		document.getElementById('messagehub-demo-recipient-address').disabled = personal;
+		document.getElementById('messagehub-demo-recipient-name').disabled = personal;
 		queueButton.disabled = !enabled;
 		sendNowButton.disabled = !enabled;
 	}
@@ -213,18 +214,19 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 	document.getElementById('messagehub-demo-personal').addEventListener('change', updateTransportActions);
 
 	function payload(mode) {
+		const personal = document.getElementById('messagehub-demo-personal').checked;
 		return {
 			mode,
 			csrf: csrfToken,
-			recipient_address: value('messagehub-demo-recipient-address'),
-			personal: document.getElementById('messagehub-demo-personal').checked,
+			recipient_address: personal ? undefined : value('messagehub-demo-recipient-address'),
+			personal,
 			document: document.getElementById('messagehub-demo-document').checked,
-			recipient_name: value('messagehub-demo-recipient-name'),
+			recipient_name: personal ? undefined : value('messagehub-demo-recipient-name'),
 			demo_title: value('messagehub-demo-title'),
 			demo_code: value('messagehub-demo-code'),
 			system_name: value('messagehub-demo-system-name'),
 			language: value('messagehub-demo-language'),
-			transport_name: value('messagehub-demo-transport')
+			transport_name: personal ? undefined : value('messagehub-demo-transport')
 		};
 	}
 

@@ -26,7 +26,7 @@ final class DemoNotificationConsumer {
 					DemoDocumentDisplay::getName(), DemoDocumentDisplay::VERSION)
 			]);
 		}
-		return $this->messages->notify($message, (string)$recipient->id, (string)$recipient->userid, false, $notBefore);
+		return $this->messages->notify($message, (string)$recipient->id, false, $notBefore);
 	}
 
 	/** For an authorized technical mailbox and a trusted durable PDF from the application. */

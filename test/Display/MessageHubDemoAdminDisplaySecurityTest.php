@@ -51,6 +51,52 @@ final class MessageHubDemoAdminDisplaySecurityTest extends TestCase {
 		http_response_code(200);
 	}
 
+	public function testPersonalSendIgnoresInjectedAddressNameAndTransport(): void {
+		$users = $this->createStub(\Base3\CoreFoundation\Usermanager\Api\IUsermanager::class);
+		$users->method('getUser')->willReturn(\Base3\CoreFoundation\Usermanager\User::fromArray([
+			'id' => 42, 'userid' => '0042', 'name' => 'Alice'
+		]));
+		$request = $this->createStub(IRequest::class);
+		$request->method('server')->willReturn('POST');
+		$token = str_repeat('a', 64);
+		$session = $this->createStub(ISession::class);
+		$session->method('get')->willReturn($token);
+		$payload = ['mode' => 'queue', 'csrf' => $token, 'personal' => true, 'recipient_address' => 'other@example.org',
+			'recipient_name' => 'Other', 'transport_name' => 'smtp'];
+		$request->method('getJsonBody')->willReturnCallback(function() use (&$payload) { return $payload; });
+		$auth = $this->createStub(IAuthorizationService::class);
+		$auth->method('getDefaultAuthority')->willReturn('host');
+		$auth->method('decide')->willReturn(AuthorizationDecision::allow());
+		$language = $this->createStub(ILanguage::class);
+		$language->method('getLanguages')->willReturn(['en']);
+		$language->method('getLanguage')->willReturn('en');
+		$renderer = $this->createMock(IMessageRenderer::class);
+		$renderer->expects(self::once())->method('render')->with('messagehubdemowelcomemessage', 'en',
+			self::callback(fn($context) => $context['recipient_name'] === 'Alice'), '')
+			->willReturn(new \Base3\MessagingFoundation\Dto\Message('messagehubdemowelcomemessage', 'Test', 'Text'));
+		$messages = $this->createMock(IMessageService::class);
+		$messages->expects(self::once())->method('notify')->with(self::callback(fn($m) => !$m->getRecipients()),
+			'42', false)->willReturn(['inapp' => 'q1']);
+		$messages->expects(self::never())->method('enqueue');
+		$registry = $this->createStub(IMessageTransportRegistry::class);
+		$mail = $this->createStub(\Base3\MessagingFoundation\Api\IMessageTransport::class);
+		$mail->method('personalDestination')->willReturn('email');
+		$registry->method('getTransports')->willReturn(['smtp' => $mail]);
+		$registry->method('getTransport')->willReturn($mail);
+		$registry->method('getTransportSettings')->willReturn(['enabled' => true]);
+		$view = $this->createStub(IMvcView::class);
+		$view->method('getBricks')->willReturn(['invalid_destination' => 'invalid']);
+		$display = new MessageHubDemoAdminDisplay($users, $request, $view, $this->createStub(IAssetResolver::class),
+			$this->createStub(ILinkTargetService::class), $this->createStub(ISystemService::class), $language,
+			$registry, $renderer, $messages, $auth, $session);
+		self::assertSame(['inapp' => 'q1'], json_decode($display->getOutput('json'), true)['queue_ids']);
+		$payload['personal'] = false;
+		foreach (['alice', '42', 'Alice Smith'] as $invalid) {
+			$payload['recipient_address'] = $invalid;
+			self::assertSame('invalid', json_decode($display->getOutput('json'), true)['error']);
+		}
+	}
+
 	private function display(
 		IAuthorizationService $authorization,
 		IMessageService $messages,

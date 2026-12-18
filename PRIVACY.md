@@ -164,4 +164,6 @@ External recipients may retain the file even after view access is revoked.
 
 The definition itself does not store user data. Custom text, additional locales and manual templates can contain personal data. MessageHub stores them in messaging_templates in the application SettingsStore until reset or removal. Include retained legacy data and backups in deletion reviews.
 
-The personal test uses the current ID and login. Queue, preferences and inbox retention are described in MessageHub. The generated JSON sample is static and contains no account data. Use controlled recipients and avoid production personal data.
+The personal test uses the current native account ID; the login is not an ownership key. Queue, preferences and inbox retention are described in MessageHub. The generated JSON sample is static and contains no account data. Use controlled recipients and avoid production personal data.
+
+Personal mode takes the name from the signed-in account and ignores submitted destinations. Direct mode uses the supplied transport address without resolving a user account.

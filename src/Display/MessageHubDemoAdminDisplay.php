@@ -180,23 +180,31 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 		$language = $this->normalizeLanguage(
 			$this->readString($payload, 'language', $this->language->getLanguage())
 		);
-		$transportOptions = $this->getEnabledTransportOptions();
-		$transportName = $this->readString(
-			$payload,
-			'transport_name',
-			$this->getSelectedTransport($transportOptions)
-		);
-		$recipientAddress = $this->readString($payload, 'recipient_address');
-		$recipientName = $this->readString($payload, 'recipient_name', 'MessageHub Demo');
-
 		$personal = ($payload['personal'] ?? false) === true;
-		if (!$personal && (!$this->hasTransportOption($transportOptions, $transportName) || $transportName === 'inapp')) {
-			return [
-				'ok' => false,
-				'error' => $this->translate('select_enabled_transport', 'Please select an enabled message transport.')
-			];
+		$transportName = '';
+		$recipientAddress = '';
+		if ($personal) {
+			$user = $this->users->getUser();
+			if (!$user) throw new \RuntimeException('Missing user.');
+			$recipientName = trim((string)$user->name) ?: (string)$user->userid;
+		} else {
+			$options = $this->getEnabledTransportOptions();
+			$transportName = $this->readString($payload, 'transport_name');
+			if (!$this->hasTransportOption($options, $transportName)) {
+				return ['ok' => false, 'error' => $this->translate('select_enabled_transport', '')];
+			}
+			$recipientAddress = $this->readString($payload, 'recipient_address');
+			$recipientName = $this->readString($payload, 'recipient_name');
+			$transport = $this->transportRegistry->getTransport($transportName);
+			$valid = $transport !== null && match ($transport->personalDestination()) {
+				'email' => filter_var($recipientAddress, FILTER_VALIDATE_EMAIL) !== false,
+				'phone' => preg_match('/^\+[1-9][0-9]{6,14}$/D', $recipientAddress) === 1,
+				'chat' => preg_match('/^(?:-?[1-9][0-9]{0,18}|@[a-zA-Z0-9_]{5,32})$/D', $recipientAddress) === 1,
+				'user' => false,
+				default => true
+			};
+			if (!$valid) return ['ok' => false, 'error' => $this->translate('invalid_destination', '')];
 		}
-
 
 		$context = [
 			'recipient_name' => $recipientName,
@@ -220,9 +228,7 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 		}
 
 		if ($personal) {
-			$user = $this->users->getUser();
-			if (!$user) throw new \RuntimeException('Missing user.');
-			$ids = $this->messageService->notify($message, (string)$user->id, (string)$user->userid, $sendNow);
+			$ids = $this->messageService->notify($message, (string)$user->id, $sendNow);
 			return ['ok' => true, 'queue_ids' => $ids, 'opted_out' => $ids === []];
 		}
 

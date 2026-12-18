@@ -16,7 +16,7 @@ $ids = $this->reportMailer->notifyUser($recipient, 'Q1', 'en');
 
 This test plugin publishes the messagehubdemowelcomemessage definition in German
 and English. English is the default. After discovery, open the authorized demo
-display, select an enabled transport, set a test recipient and send immediately
+display. Keep personal delivery selected to test your own notification choices. For a direct test, clear it, select an enabled transport, set a controlled destination and send immediately
 or through the queue. Type ID, demo code, recipient name, system and time are
 resolved through the same public APIs as other consumers. Test additional
 locales in MessageHub's variant editor. Only use test data and approved destinations.

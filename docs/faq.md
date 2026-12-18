@@ -60,43 +60,15 @@ provides enabled and default_transport. For a working example see
 `MessageHubDemo/src/Message/DemoWelcomeMessageTypeDefinition.php`.
 ClassMap discovery requires no installation call or write.
 
-## What does Queue do?
+## Who receives the demo?
 
-Queue mode:
+By default, the authenticated account receives the message through its selected channels. The server supplies the native account ID. The name is only template display text. The personal mode calls notify and returns queue_ids by transport. An opt-out returns an empty result. Send now requests an immediate attempt.
 
-1. uses the active demo definition
-2. renders the message
-3. optionally adds a recipient
-4. adds demo metadata
-5. calls `IMessageService::enqueue()`
+## How do I test a direct transport?
 
-The response returns the new queue ID.
+Clear the personal checkbox and choose an enabled direct transport. Queue calls enqueue and Send now calls sendNow. The result contains one queue ID. Messenger requires an account and is available only through personal delivery.
 
-## What does Send now do?
-
-Send-now mode uses `IMessageService::sendNow()`.
-
-With the current MessageHub implementation, send-now still creates a persistent queue entry and then immediately attempts delivery. A delivery record is also created.
-
-## Which transport can be selected?
-
-The display lists transports discovered through `IMessageTransportRegistry` that are currently enabled according to their settings and schema defaults.
-
-The configured default transport is selected when it is enabled. Otherwise the first enabled transport is used.
-
-## Does the demo hard-code email?
-
-No. The recipient field is deliberately generic.
-
-Its placeholder text indicates that a recipient can be an email address, phone number, chat ID, or topic depending on the chosen transport.
-
-Some transports, such as log, null, or a suitably configured webhook, may not require a recipient address.
-
-## Does the demo validate the recipient format?
-
-No. It only reads the entered recipient address as a string and adds it as a `to` `MessageAddress` when it is non-empty.
-
-The selected transport decides how that address is interpreted and whether it is usable.
+The direct address is a transport destination. There is no account lookup. Mail requires an email address, phone delivery an international number with a leading plus sign, and chat a numeric chat ID or supported channel handle. Technical transports may have their own configured target. The recipient name is display text only.
 
 ## Does the demo look up application users?
 
