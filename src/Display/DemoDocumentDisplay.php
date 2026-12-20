@@ -3,6 +3,7 @@
 namespace Base3\MessageHubDemo\Display;
 
 use Base3\CoreFoundation\Api\IDisplay;
+use Base3\CoreFoundation\Api\IRequest;
 use Base3\CoreFoundation\Authorization\Api\IAuthorizationService;
 use Base3\CoreFoundation\Configuration\Api\IConfiguration;
 use Base3\CoreFoundation\LinkTarget\Api\ILinkTargetService;
@@ -19,7 +20,8 @@ final class DemoDocumentDisplay implements IDisplay, IMessageAttachmentSource {
 	public function __construct(
 		private readonly IAuthorizationService $authorization,
 		private readonly ILinkTargetService $links,
-		private readonly IConfiguration $configuration
+		private readonly IConfiguration $configuration,
+		private readonly IRequest $request
 	) {}
 
 	public static function getName(): string { return 'demodocumentdisplay'; }
@@ -35,12 +37,17 @@ final class DemoDocumentDisplay implements IDisplay, IMessageAttachmentSource {
 			http_response_code(403);
 			return '';
 		}
-		return '<pre>' . htmlspecialchars($this->generate(), ENT_QUOTES, 'UTF-8') . '</pre>';
+		$reference = $this->request->get('reference', self::VERSION);
+		try {
+			$content = $reference === self::VERSION ? $this->generate() : \Base3\MessageHubDemo\Message\DemoReportData::csv($reference);
+			return '<pre>' . htmlspecialchars($content, ENT_QUOTES, 'UTF-8') . '</pre>';
+		} catch (\Throwable) { http_response_code(404); return ''; }
 	}
 
 	public function viewUrl(string $reference, Message $message): string {
 		$this->check($reference, $message);
 		$link = $this->links->getLink(['name' => self::getName(), 'out' => 'html']);
+		if ($reference !== self::VERSION) $link .= (str_contains($link, '?') ? '&' : '?') . 'reference=' . rawurlencode($reference);
 		if (str_starts_with($link, 'https://')) {
 			return $link;
 		}
@@ -53,10 +60,14 @@ final class DemoDocumentDisplay implements IDisplay, IMessageAttachmentSource {
 
 	public function contents(string $reference, Message $message): string {
 		$this->check($reference, $message);
-		return $this->generate();
+		return $reference === self::VERSION ? $this->generate() : \Base3\MessageHubDemo\Message\DemoReportData::csv($reference);
 	}
 
 	private function check(string $reference, Message $message): void {
+		if ($message->getTypeName() === \Base3\MessageHubDemo\Message\DemoReportMailing::getId()) {
+			\Base3\MessageHubDemo\Message\DemoReportData::report($reference);
+			return;
+		}
 		if ($reference !== self::VERSION || $message->getTypeName() !== \Base3\MessageHubDemo\Message\DemoWelcomeMessageTypeDefinition::getId()) {
 			throw new \RuntimeException('Unknown demo document.');
 		}

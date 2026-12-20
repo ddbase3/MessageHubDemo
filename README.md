@@ -66,3 +66,9 @@ view requires system administration and the demo feature on every access.
 The same sample is available in all sessions with these permissions.
 
 Select personal delivery to test the signed-in account using configured channels. A suppressed notification returns opted_out. Enable the document checkbox to test both platform links and mail attachments. Only authorized demo administrators can open the demo document.
+
+## Demo report mailing
+
+See [Demo report mailing](docs/demo-report-mailing.md) for the synthetic report, CSV attachment and worker setup.
+
+The demo report mailing uses the ordinary personal notification choices. It does not impose SMTP or any email channel.

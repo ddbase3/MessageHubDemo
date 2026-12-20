@@ -167,3 +167,9 @@ The definition itself does not store user data. Custom text, additional locales 
 The personal test uses the current native account ID; the login is not an ownership key. Queue, preferences and inbox retention are described in MessageHub. The generated JSON sample is static and contains no account data. Use controlled recipients and avoid production personal data.
 
 Personal mode takes the name from the signed-in account and ignores submitted destinations. Direct mode uses the supplied transport address without resolving a user account.
+
+## Mailing integration
+
+Report rows contain deterministic synthetic values only; CSV reference encodes period, scope and record limit, not personal data. Recipient name and delivery metadata follow the existing MessageHub message and queue retention. The versioned CSV is regenerated from the reference, not persisted as a separate attachment file. The protected document view is restricted to demo administrators.
+
+The demo report can be sent over any available personal channel selected by the account and allowed by its template. No SMTP recipient or email address is mandatory. The enabled external providers may receive the rendered report and destination according to the existing MessageHub channel policy, permissions and retention described above.
