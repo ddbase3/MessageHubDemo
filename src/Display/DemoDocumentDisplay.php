@@ -1,5 +1,20 @@
 <?php declare(strict_types=1);
 
+/***********************************************************************
+ * This file is part of MessageHubDemo for BASE3 Framework.
+ *
+ * MessageHubDemo demonstrates the use of MessageHub messaging services.
+ * It provides example message definitions, report mailing and delivery
+ * workflows using the public messaging contracts.
+ *
+ * Developed by Daniel Dahme
+ * Licensed under GPL-3.0-or-later
+ * https://www.gnu.org/licenses/gpl-3.0.en.html
+ *
+ * https://base3.de/v/messagehubdemo
+ * https://github.com/ddbase3/MessageHubDemo
+ **********************************************************************/
+
 namespace Base3\MessageHubDemo\Display;
 
 use Base3\CoreFoundation\Api\IDisplay;
@@ -12,7 +27,9 @@ use Base3\MessagingFoundation\Api\IMessageAttachmentSource;
 use Base3\MessagingFoundation\Dto\Message;
 use Base3\UiFoundation\Settings\SettingsAdministrationAccess;
 
-/** Immutable, non-personal sample data. Only the demo administrator may open the view. */
+/**
+ * Immutable, non-personal sample data. Only the demo administrator may open the view.
+ */
 final class DemoDocumentDisplay implements IDisplay, IMessageAttachmentSource {
 
 	public const VERSION = 'sample-v1';
@@ -24,7 +41,9 @@ final class DemoDocumentDisplay implements IDisplay, IMessageAttachmentSource {
 		private readonly IRequest $request
 	) {}
 
-	public static function getName(): string { return 'demodocumentdisplay'; }
+	public static function getName(): string {
+		return 'demodocumentdisplay';
+	}
 
 	public function setData($data): void {}
 
@@ -33,7 +52,10 @@ final class DemoDocumentDisplay implements IDisplay, IMessageAttachmentSource {
 			header('Cache-Control: private, no-store');
 			header('X-Content-Type-Options: nosniff');
 		}
-		if (!SettingsAdministrationAccess::isAllowed($this->authorization, MessagehubdemoSettingsTab::getName())) {
+		if (!SettingsAdministrationAccess::isAllowed(
+			$this->authorization,
+			MessagehubdemoSettingsTab::getName()
+		)) {
 			http_response_code(403);
 			return '';
 		}
@@ -47,7 +69,10 @@ final class DemoDocumentDisplay implements IDisplay, IMessageAttachmentSource {
 	public function viewUrl(string $reference, Message $message): string {
 		$this->check($reference, $message);
 		$link = $this->links->getLink(['name' => self::getName(), 'out' => 'html']);
-		if ($reference !== self::VERSION) $link .= (str_contains($link, '?') ? '&' : '?') . 'reference=' . rawurlencode($reference);
+		if ($reference !== self::VERSION) $link .= (str_contains(
+			$link,
+			'?'
+		) ? '&' : '?') . 'reference=' . rawurlencode($reference);
 		if (str_starts_with($link, 'https://')) {
 			return $link;
 		}
@@ -74,6 +99,15 @@ final class DemoDocumentDisplay implements IDisplay, IMessageAttachmentSource {
 	}
 
 	private function generate(): string {
-		return json_encode(['MessageHubDemo' => self::VERSION, 'sha256' => hash('sha256', self::VERSION)], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR);
+		return json_encode(
+			[
+				'MessageHubDemo' => self::VERSION,
+				'sha256' => hash(
+					'sha256',
+					self::VERSION
+				)
+			],
+			JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR
+		);
 	}
 }

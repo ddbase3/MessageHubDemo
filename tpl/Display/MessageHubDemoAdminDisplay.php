@@ -1,4 +1,20 @@
 <?php
+
+/***********************************************************************
+ * This file is part of MessageHubDemo for BASE3 Framework.
+ *
+ * MessageHubDemo demonstrates the use of MessageHub messaging services.
+ * It provides example message definitions, report mailing and delivery
+ * workflows using the public messaging contracts.
+ *
+ * Developed by Daniel Dahme
+ * Licensed under GPL-3.0-or-later
+ * https://www.gnu.org/licenses/gpl-3.0.en.html
+ *
+ * https://base3.de/v/messagehubdemo
+ * https://github.com/ddbase3/MessageHubDemo
+ **********************************************************************/
+
 $serviceUrl = (string) $this->_['service'];
 $typeName = (string) $this->_['typeName'];
 $systemName = (string) $this->_['systemName'];
@@ -128,19 +144,57 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 <div class="messagehub-demo-shell">
 	<h1><?php echo $e($t('title', 'MessageHub Demo')); ?></h1>
 	<p><?php echo $e($translations['lead']); ?></p>
-	<p><?php echo $e($t('message_type', 'Message type')); ?>: <span class="messagehub-demo-type"><?php echo htmlspecialchars($typeName, ENT_QUOTES); ?></span></p>
+	<p><?php echo $e(
+		$t(
+			'message_type',
+			'Message type'
+		)
+	); ?>: <span class="messagehub-demo-type"><?php echo htmlspecialchars(
+		$typeName,
+		ENT_QUOTES
+	); ?></span></p>
 
 	<div class="messagehub-demo-panel">
 		<div class="messagehub-demo-form">
-			<label for="messagehub-demo-recipient-address"><?php echo $e($t('recipient_address', 'Recipient address')); ?></label>
-			<input id="messagehub-demo-recipient-address" type="text" value="" placeholder="<?php echo $e($t('recipient_placeholder', 'Email, phone number, chat ID or topic')); ?>" autocomplete="off" />
-			<div class="messagehub-demo-hint"><?php echo $e($t('recipient_hint', 'Some webhook, log and null transports do not require a recipient address.')); ?></div>
+			<label for="messagehub-demo-recipient-address"><?php echo $e(
+				$t(
+					'recipient_address',
+					'Recipient address'
+				)
+			); ?></label>
+			<input id="messagehub-demo-recipient-address" type="text" value="" placeholder="<?php echo $e(
+				$t(
+					'recipient_placeholder',
+					'Email, phone number, chat ID or topic'
+				)
+			); ?>" autocomplete="off" />
+			<div class="messagehub-demo-hint"><?php echo $e(
+				$t(
+					'recipient_hint',
+					'Some webhook, log and null transports do not require a recipient address.'
+				)
+			); ?></div>
 
-			<label for="messagehub-demo-recipient-name"><?php echo $e($t('recipient_name', 'Recipient name')); ?></label>
-			<input id="messagehub-demo-recipient-name" type="text" value="<?php echo $e($t('recipient_name_default', 'MessageHub Demo')); ?>" />
+			<label for="messagehub-demo-recipient-name"><?php echo $e(
+				$t(
+					'recipient_name',
+					'Recipient name'
+				)
+			); ?></label>
+			<input id="messagehub-demo-recipient-name" type="text" value="<?php echo $e(
+				$t(
+					'recipient_name_default',
+					'MessageHub Demo'
+				)
+			); ?>" />
 
 			<label for="messagehub-demo-title"><?php echo $e($t('demo_title', 'Demo title')); ?></label>
-			<input id="messagehub-demo-title" type="text" value="<?php echo $e($t('demo_title_default', 'First MessageHub test')); ?>" />
+			<input id="messagehub-demo-title" type="text" value="<?php echo $e(
+				$t(
+					'demo_title_default',
+					'First MessageHub test'
+				)
+			); ?>" />
 
 			<label class="messagehub-demo-option">
 				<input id="messagehub-demo-personal" type="checkbox" checked />
@@ -151,39 +205,82 @@ $t = static fn(string $key, string $fallback): string => trim((string)($translat
 				<?= $e($translations['demo_document']) ?>
 			</label>
 			<label for="messagehub-demo-code"><?php echo $e($t('demo_code', 'Demo code')); ?></label>
-			<input id="messagehub-demo-code" type="text" value="<?php echo htmlspecialchars($demoCode, ENT_QUOTES); ?>" />
+			<input id="messagehub-demo-code" type="text" value="<?php echo htmlspecialchars(
+				$demoCode,
+				ENT_QUOTES
+			); ?>" />
 
-			<label for="messagehub-demo-system-name"><?php echo $e($t('system_name', 'System name')); ?></label>
-			<input id="messagehub-demo-system-name" type="text" value="<?php echo htmlspecialchars($systemName, ENT_QUOTES); ?>" />
+			<label for="messagehub-demo-system-name"><?php echo $e(
+				$t(
+					'system_name',
+					'System name'
+				)
+			); ?></label>
+			<input id="messagehub-demo-system-name" type="text" value="<?php echo htmlspecialchars(
+				$systemName,
+				ENT_QUOTES
+			); ?>" />
 
 			<label for="messagehub-demo-language"><?php echo $e($t('language', 'Language')); ?></label>
 			<select id="messagehub-demo-language">
 				<?php foreach($languageOptions as $option): ?>
 					<?php $value = (string) ($option['value'] ?? ''); ?>
-					<option value="<?php echo htmlspecialchars($value, ENT_QUOTES); ?>"<?php echo $value === $selectedLanguage ? ' selected' : ''; ?>><?php echo htmlspecialchars((string) ($option['label'] ?? $value), ENT_QUOTES); ?></option>
+					<option value="<?php echo htmlspecialchars(
+						$value,
+						ENT_QUOTES
+					); ?>"<?php echo $value === $selectedLanguage ? ' selected' : ''; ?>><?php echo htmlspecialchars(
+						(string) ($option['label'] ?? $value),
+						ENT_QUOTES
+					); ?></option>
 				<?php endforeach; ?>
 			</select>
 
 			<label for="messagehub-demo-transport"><?php echo $e($t('transport', 'Transport')); ?></label>
 			<select id="messagehub-demo-transport">
 				<?php if($transportOptions === []): ?>
-					<option value=""><?php echo $e($t('no_enabled_transports', 'No enabled transports')); ?></option>
+					<option value=""><?php echo $e(
+						$t(
+							'no_enabled_transports',
+							'No enabled transports'
+						)
+					); ?></option>
 				<?php else: ?>
 					<?php foreach($transportOptions as $option): ?>
 						<?php $value = (string) ($option['value'] ?? ''); ?>
-						<option value="<?php echo htmlspecialchars($value, ENT_QUOTES); ?>"<?php echo $value === $selectedTransport ? ' selected' : ''; ?>><?php echo htmlspecialchars((string) ($option['label'] ?? $value), ENT_QUOTES); ?></option>
+						<option value="<?php echo htmlspecialchars(
+							$value,
+							ENT_QUOTES
+						); ?>"<?php echo $value === $selectedTransport ? ' selected' : ''; ?>><?php echo htmlspecialchars(
+							(string) ($option['label'] ?? $value),
+							ENT_QUOTES
+						); ?></option>
 					<?php endforeach; ?>
 				<?php endif; ?>
 			</select>
 		</div>
 
 		<div class="messagehub-demo-actions">
-			<button type="button" class="messagehub-demo-button messagehub-demo-button-primary" id="messagehub-demo-queue"><?php echo $e($t('queue_message', 'Queue message')); ?></button>
-			<button type="button" class="messagehub-demo-button" id="messagehub-demo-send-now"><?php echo $e($t('send_now', 'Send now')); ?></button>
+			<button type="button" class="messagehub-demo-button messagehub-demo-button-primary" id="messagehub-demo-queue"><?php echo $e(
+				$t(
+					'queue_message',
+					'Queue message'
+				)
+			); ?></button>
+			<button type="button" class="messagehub-demo-button" id="messagehub-demo-send-now"><?php echo $e(
+				$t(
+					'send_now',
+					'Send now'
+				)
+			); ?></button>
 		</div>
 	</div>
 
-	<div class="messagehub-demo-result"><pre id="messagehub-demo-result"><?php echo $e($t('ready', 'Ready.')); ?></pre></div>
+	<div class="messagehub-demo-result"><pre id="messagehub-demo-result"><?php echo $e(
+		$t(
+			'ready',
+			'Ready.'
+		)
+	); ?></pre></div>
 </div>
 <script>
 (() => {

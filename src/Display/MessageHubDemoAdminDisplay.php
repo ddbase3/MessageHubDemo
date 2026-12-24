@@ -1,5 +1,20 @@
 <?php declare(strict_types=1);
 
+/***********************************************************************
+ * This file is part of MessageHubDemo for BASE3 Framework.
+ *
+ * MessageHubDemo demonstrates the use of MessageHub messaging services.
+ * It provides example message definitions, report mailing and delivery
+ * workflows using the public messaging contracts.
+ *
+ * Developed by Daniel Dahme
+ * Licensed under GPL-3.0-or-later
+ * https://www.gnu.org/licenses/gpl-3.0.en.html
+ *
+ * https://base3.de/v/messagehubdemo
+ * https://github.com/ddbase3/MessageHubDemo
+ **********************************************************************/
+
 namespace Base3\MessageHubDemo\Display;
 
 use Base3\CoreFoundation\Api\IAssetResolver;
@@ -49,7 +64,10 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 	}
 
 	public function getOutput(string $out = 'html', bool $final = false): string {
-		if (!SettingsAdministrationAccess::isAllowed($this->authorization, MessagehubdemoSettingsTab::getName())) {
+		if (!SettingsAdministrationAccess::isAllowed(
+			$this->authorization,
+			MessagehubdemoSettingsTab::getName()
+		)) {
 			http_response_code(403);
 			return '';
 		}
@@ -145,10 +163,13 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 	}
 
 	private function jsonError(string $key): string {
-		return (string) json_encode([
-			'ok' => false,
-			'error' => $this->translate($key, '')
-		], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		return (string) json_encode(
+			[
+				'ok' => false,
+				'error' => $this->translate($key, '')
+			],
+			JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+		);
 	}
 
 	/**
@@ -168,7 +189,14 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 
 		return [
 			'ok' => false,
-			'error' => str_replace('{mode}', $mode, $this->translate('unsupported_mode', 'Unsupported mode: {mode}'))
+			'error' => str_replace(
+				'{mode}',
+				$mode,
+				$this->translate(
+					'unsupported_mode',
+					'Unsupported mode: {mode}'
+				)
+			)
 		];
 	}
 
@@ -199,7 +227,10 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 			$valid = $transport !== null && match ($transport->personalDestination()) {
 				'email' => filter_var($recipientAddress, FILTER_VALIDATE_EMAIL) !== false,
 				'phone' => preg_match('/^\+[1-9][0-9]{6,14}$/D', $recipientAddress) === 1,
-				'chat' => preg_match('/^(?:-?[1-9][0-9]{0,18}|@[a-zA-Z0-9_]{5,32})$/D', $recipientAddress) === 1,
+				'chat' => preg_match(
+					'/^(?:-?[1-9][0-9]{0,18}|@[a-zA-Z0-9_]{5,32})$/D',
+					$recipientAddress
+				) === 1,
 				'user' => false,
 				default => true
 			};
@@ -216,15 +247,27 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 
 		$message = $this->messageRenderer
 			->render(DemoWelcomeMessageTypeDefinition::getId(), $language, $context, $transportName)
-			->withMetadata([
-				'demo' => true,
-				'demo_display' => self::getName()
-			]);
+			->withMetadata(
+				[
+					'demo' => true,
+					'demo_display' => self::getName()
+				]
+			);
 
 		if (($payload['document'] ?? false) === true) {
-			$message = $message->withAttachments([new \Base3\MessagingFoundation\Dto\MessageAttachment(
-				'', 'MessageHubDemo.json', 'application/json', false, '', DemoDocumentDisplay::getName(), DemoDocumentDisplay::VERSION
-			)]);
+			$message = $message->withAttachments(
+				[
+					new \Base3\MessagingFoundation\Dto\MessageAttachment(
+						'',
+						'MessageHubDemo.json',
+						'application/json',
+						false,
+						'',
+						DemoDocumentDisplay::getName(),
+						DemoDocumentDisplay::VERSION
+					)
+				]
+			);
 		}
 
 		if ($personal) {
@@ -233,9 +276,11 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 		}
 
 		if($recipientAddress !== '') {
-			$message = $message->withRecipients([
-				new MessageAddress('to', $recipientAddress, $recipientName)
-			]);
+			$message = $message->withRecipients(
+				[
+					new MessageAddress('to', $recipientAddress, $recipientName)
+				]
+			);
 		}
 
 		$queueId = $sendNow
@@ -321,7 +366,10 @@ final class MessageHubDemoAdminDisplay implements IDisplay {
 
 			$options[] = [
 				'value' => $name,
-				'label' => $this->translate('transport_label_' . $name, $transport->getLabel()) . ' (' . $name . ')'
+				'label' => $this->translate(
+					'transport_label_' . $name,
+					$transport->getLabel()
+				) . ' (' . $name . ')'
 			];
 		}
 

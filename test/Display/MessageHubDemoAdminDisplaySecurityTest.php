@@ -1,5 +1,20 @@
 <?php declare(strict_types=1);
 
+/***********************************************************************
+ * This file is part of MessageHubDemo for BASE3 Framework.
+ *
+ * MessageHubDemo demonstrates the use of MessageHub messaging services.
+ * It provides example message definitions, report mailing and delivery
+ * workflows using the public messaging contracts.
+ *
+ * Developed by Daniel Dahme
+ * Licensed under GPL-3.0-or-later
+ * https://www.gnu.org/licenses/gpl-3.0.en.html
+ *
+ * https://base3.de/v/messagehubdemo
+ * https://github.com/ddbase3/MessageHubDemo
+ **********************************************************************/
+
 namespace Base3\MessageHubDemo\Test\Display;
 
 use Base3\CoreFoundation\Api\IAssetResolver;
@@ -53,16 +68,28 @@ final class MessageHubDemoAdminDisplaySecurityTest extends TestCase {
 
 	public function testPersonalSendIgnoresInjectedAddressNameAndTransport(): void {
 		$users = $this->createStub(\Base3\CoreFoundation\Usermanager\Api\IUsermanager::class);
-		$users->method('getUser')->willReturn(\Base3\CoreFoundation\Usermanager\User::fromArray([
-			'id' => 42, 'userid' => '0042', 'name' => 'Alice'
-		]));
+		$users->method('getUser')->willReturn(
+			\Base3\CoreFoundation\Usermanager\User::fromArray(
+				[
+					'id' => 42,
+					'userid' => '0042',
+					'name' => 'Alice'
+				]
+			)
+		);
 		$request = $this->createStub(IRequest::class);
 		$request->method('server')->willReturn('POST');
 		$token = str_repeat('a', 64);
 		$session = $this->createStub(ISession::class);
 		$session->method('get')->willReturn($token);
-		$payload = ['mode' => 'queue', 'csrf' => $token, 'personal' => true, 'recipient_address' => 'other@example.org',
-			'recipient_name' => 'Other', 'transport_name' => 'smtp'];
+		$payload = [
+			'mode' => 'queue',
+			'csrf' => $token,
+			'personal' => true,
+			'recipient_address' => 'other@example.org',
+			'recipient_name' => 'Other',
+			'transport_name' => 'smtp'
+		];
 		$request->method('getJsonBody')->willReturnCallback(function() use (&$payload) { return $payload; });
 		$auth = $this->createStub(IAuthorizationService::class);
 		$auth->method('getDefaultAuthority')->willReturn('host');
@@ -71,12 +98,25 @@ final class MessageHubDemoAdminDisplaySecurityTest extends TestCase {
 		$language->method('getLanguages')->willReturn(['en']);
 		$language->method('getLanguage')->willReturn('en');
 		$renderer = $this->createMock(IMessageRenderer::class);
-		$renderer->expects(self::once())->method('render')->with('messagehubdemowelcomemessage', 'en',
-			self::callback(fn($context) => $context['recipient_name'] === 'Alice'), '')
-			->willReturn(new \Base3\MessagingFoundation\Dto\Message('messagehubdemowelcomemessage', 'Test', 'Text'));
+		$renderer->expects(self::once())->method('render')->with(
+			'messagehubdemowelcomemessage',
+			'en',
+			self::callback(fn($context) => $context['recipient_name'] === 'Alice'),
+			''
+		)
+			->willReturn(
+				new \Base3\MessagingFoundation\Dto\Message(
+					'messagehubdemowelcomemessage',
+					'Test',
+					'Text'
+				)
+			);
 		$messages = $this->createMock(IMessageService::class);
-		$messages->expects(self::once())->method('notify')->with(self::callback(fn($m) => !$m->getRecipients()),
-			'42', false)->willReturn(['inapp' => 'q1']);
+		$messages->expects(self::once())->method('notify')->with(
+			self::callback(fn($m) => !$m->getRecipients()),
+			'42',
+			false
+		)->willReturn(['inapp' => 'q1']);
 		$messages->expects(self::never())->method('enqueue');
 		$registry = $this->createStub(IMessageTransportRegistry::class);
 		$mail = $this->createStub(\Base3\MessagingFoundation\Api\IMessageTransport::class);
@@ -86,9 +126,20 @@ final class MessageHubDemoAdminDisplaySecurityTest extends TestCase {
 		$registry->method('getTransportSettings')->willReturn(['enabled' => true]);
 		$view = $this->createStub(IMvcView::class);
 		$view->method('getBricks')->willReturn(['invalid_destination' => 'invalid']);
-		$display = new MessageHubDemoAdminDisplay($users, $request, $view, $this->createStub(IAssetResolver::class),
-			$this->createStub(ILinkTargetService::class), $this->createStub(ISystemService::class), $language,
-			$registry, $renderer, $messages, $auth, $session);
+		$display = new MessageHubDemoAdminDisplay(
+			$users,
+			$request,
+			$view,
+			$this->createStub(IAssetResolver::class),
+			$this->createStub(ILinkTargetService::class),
+			$this->createStub(ISystemService::class),
+			$language,
+			$registry,
+			$renderer,
+			$messages,
+			$auth,
+			$session
+		);
 		self::assertSame(['inapp' => 'q1'], json_decode($display->getOutput('json'), true)['queue_ids']);
 		$payload['personal'] = false;
 		foreach (['alice', '42', 'Alice Smith'] as $invalid) {

@@ -1,5 +1,20 @@
 <?php declare(strict_types=1);
 
+/***********************************************************************
+ * This file is part of MessageHubDemo for BASE3 Framework.
+ *
+ * MessageHubDemo demonstrates the use of MessageHub messaging services.
+ * It provides example message definitions, report mailing and delivery
+ * workflows using the public messaging contracts.
+ *
+ * Developed by Daniel Dahme
+ * Licensed under GPL-3.0-or-later
+ * https://www.gnu.org/licenses/gpl-3.0.en.html
+ *
+ * https://base3.de/v/messagehubdemo
+ * https://github.com/ddbase3/MessageHubDemo
+ **********************************************************************/
+
 namespace Base3\MessageHubDemo\Message;
 
 use Base3\CoreFoundation\Translation\Api\ITranslation;
@@ -296,13 +311,16 @@ final class DemoReportMailing extends AbstractMailingDefinition {
 	): MailingContent {
 		// Identify the report using the execution timestamp and data parameters.
 		// The same reference is passed to the optional document source below.
-		$reference = implode(':', [
-			'report-v1',
-			$context->timestamp,
-			$configuration['period_days'],
-			$configuration['max_records'],
-			$configuration['scope']
-		]);
+		$reference = implode(
+			':',
+			[
+				'report-v1',
+				$context->timestamp,
+				$configuration['period_days'],
+				$configuration['max_records'],
+				$configuration['scope']
+			]
+		);
 
 		// Replace this synthetic data provider with the appropriate domain service
 		// when implementing a real report, respecting its data access rules.
@@ -324,15 +342,18 @@ final class DemoReportMailing extends AbstractMailingDefinition {
 
 		// Map report fields to the declared placeholders. Use the supplied
 		// execution timestamp rather than the current clock for generated_at.
-		return new MailingContent([
-			'recipient_name' => (string)$recipient->name,
-			'report_date' => $report['date'],
-			'period_start' => $report['start'],
-			'period_end' => $report['date'],
-			'record_count' => count($report['rows']),
-			'summary' => count($report['rows']) . ' / ' . $configuration['max_records'],
-			'generated_at' => gmdate('c', $context->timestamp)
-		], $attachments);
+		return new MailingContent(
+			[
+				'recipient_name' => (string)$recipient->name,
+				'report_date' => $report['date'],
+				'period_start' => $report['start'],
+				'period_end' => $report['date'],
+				'record_count' => count($report['rows']),
+				'summary' => count($report['rows']) . ' / ' . $configuration['max_records'],
+				'generated_at' => gmdate('c', $context->timestamp)
+			],
+			$attachments
+		);
 	}
 
 	/* Private methods */
